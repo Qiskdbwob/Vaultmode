@@ -1,0 +1,79 @@
+name: Build Optimized Unsigned APK
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Assemble Optimized Unsigned APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK & accept licenses
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Set up Gradle & cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build optimized unsigned APK (R8 + shrinkResources)
+        run: ./gradlew :app:assembleReleaseUnsigned --no-daemon --stacktrace
+
+      - name: Verify APK output & write build summary
+        id: apk_info
+        run: |
+          APK_DIR="app/build/outputs/apk/releaseUnsigned"
+          APK_FILE=$(find "$APK_DIR" -maxdepth 1 -name "*.apk" | head -n 1)
+          if [ -z "$APK_FILE" ] || [ ! -f "$APK_FILE" ]; then
+            echo "Error: Optimized unsigned APK not found in $APK_DIR"
+            exit 1
+          fi
+          APK_NAME=$(basename "$APK_FILE")
+          APK_SIZE=$(du -h "$APK_FILE" | cut -f1)
+          APK_SHA256=$(sha256sum "$APK_FILE" | awk '{print $1}')
+          echo "apk_path=$APK_FILE" >> "$GITHUB_OUTPUT"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+          {
+            echo "### VaultMode Optimized Unsigned APK"
+            echo ""
+            echo "- **File:** \`$APK_NAME\`"
+            echo "- **Size:** \`$APK_SIZE\`"
+            echo "- **R8 Minify & Shrink Resources:** Enabled"
+            echo "- **Signing:** Unsigned"
+            echo "- **SHA-256:** \`$APK_SHA256\`"
+            echo ""
+            echo "> Catatan: File ini berstatus **unsigned** (belum ditandatangani). Sebelum dipasang di ponsel Android fisik, tandatangani terlebih dahulu menggunakan \`apksigner\` atau aplikasi penandatangan APK."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Optimized Unsigned APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VaultMode-optimized-unsigned-apk-${{ github.run_number }}
+          path: app/build/outputs/apk/releaseUnsigned/*.apk
+          if-no-files-found: error
+          retention-days: 30

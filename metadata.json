@@ -1,0 +1,6 @@
+{
+  "name": "VaultMode",
+  "description": "Aplikasi pembatas hak akses perangkat tanpa Accessibility Service dengan Custom Launcher, Status Bar Shield, Watchdog UsageStats, Biometrik, dan pemulihan TOTP Offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

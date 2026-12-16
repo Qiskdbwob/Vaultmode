@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VaultMode</string>
+    <string name="vault_tagline">Brankas Akses Sementara</string>
+    <string name="notification_channel_name">Layanan Perlindungan VaultMode</string>
+    <string name="notification_channel_desc">Menjaga Status Bar Shield dan Watchdog tetap aktif saat Mode Terbatas berjalan.</string>
+    <string name="notification_active_title">Mode Terbatas Aktif</string>
+    <string name="notification_active_unlimited">Perlindungan 3 lapis aktif • Tanpa batas waktu</string>
+    <string name="fgs_special_use_desc">Menampilkan pelindung bilah status dan memantau aplikasi latar depan sesuai daftar putih selama Mode Terbatas aktif oleh pemilik perangkat.</string>
+    <string name="biometric_prompt_title">Verifikasi Pemilik VaultMode</string>
+    <string name="biometric_prompt_subtitle">Gunakan sidik jari atau wajah untuk membuka Mode Terbatas</string>
+    <string name="biometric_prompt_negative">Gunakan PIN / Pola</string>
+    <string name="overlay_blocked_title">Akses Diblokir</string>
+    <string name="overlay_blocked_subtitle">Aplikasi ini tidak diizinkan selama Mode Terbatas aktif.</string>
+    <string name="overlay_return_launcher">Kembali ke VaultMode</string>
+    <string name="overlay_unlock_owner">Buka Kunci Pemilik</string>
+</resources>
